@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#121212">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Щоденник автоматичних думок (КПТ). Працює офлайн, дані зберігаються лише на цьому пристрої.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Щоденник">
+  <title>Щоденник думок</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="screenTitle">Новий запис</h1>
+    <span id="saveStatus" class="save-status" aria-live="polite"></span>
+  </header>
+
+  <main>
+    <!-- ============ ЗАПИС ============ -->
+    <section id="screen-entry" class="screen active" aria-label="Запис">
+      <form id="entryForm" autocomplete="off" novalidate>
+        <div class="field datetime-field">
+          <label for="f-datetime">Дата і час</label>
+          <div class="row">
+            <input type="datetime-local" id="f-datetime" name="datetime" step="60">
+            <button type="button" class="btn-ghost small" id="btnNow" title="Поставити поточний час">Зараз</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-situation"><span class="num">1</span>Що сталося?</label>
+          <p class="hint">Тільки факти: де був, хто поруч, що відбувалося.</p>
+          <textarea id="f-situation" name="situation" rows="2" enterkeyhint="next" placeholder="Напр.: черга в аптеці, багато людей"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f-thought"><span class="num">2</span>Яка думка виникла?</label>
+          <p class="hint">Перша автоматична думка в голові — дослівно.</p>
+          <textarea id="f-thought" name="thought" rows="2" enterkeyhint="next" placeholder="Напр.: «Зараз мені стане погано»"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f-emotion"><span class="num">3</span>Що я відчув?</label>
+          <p class="hint">Назва емоції та її сила від 0 до 10.</p>
+          <input type="text" id="f-emotion" name="emotion" enterkeyhint="next" placeholder="Напр.: тривога, страх">
+          <div class="chips" data-target="f-emotion" data-mode="list">
+            <button type="button" class="chip">Тривога</button>
+            <button type="button" class="chip">Страх</button>
+            <button type="button" class="chip">Паніка</button>
+            <button type="button" class="chip">Сором</button>
+            <button type="button" class="chip">Сум</button>
+            <button type="button" class="chip">Злість</button>
+            <button type="button" class="chip">Провина</button>
+            <button type="button" class="chip">Роздратування</button>
+          </div>
+
+          <div class="intensity unset" id="intensityBox">
+            <div class="intensity-head">
+              <span class="intensity-label">Інтенсивність</span>
+              <button type="button" class="btn-link" id="btnIntensityReset">скинути</button>
+            </div>
+            <div class="intensity-main">
+              <button type="button" class="step-btn" id="btnMinus" aria-label="Зменшити">−</button>
+              <output id="intensityValue" for="f-intensity" aria-live="polite">—</output>
+              <button type="button" class="step-btn" id="btnPlus" aria-label="Збільшити">+</button>
+            </div>
+            <input type="range" id="f-intensity" min="0" max="10" step="1" value="0" aria-label="Інтенсивність емоції від 0 до 10">
+            <div class="scale"><span>0</span><span>5</span><span>10</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-urge"><span class="num">4</span>Що захотілося зробити?</label>
+          <p class="hint">Перший імпульс / тяга.</p>
+          <textarea id="f-urge" name="urge" rows="2" enterkeyhint="next" placeholder="Напр.: втекти, вийти на вулицю"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f-action"><span class="num">5</span>Що я зробив?</label>
+          <p class="hint">Реальна дія або охоронна поведінка.</p>
+          <textarea id="f-action" name="action" rows="2" enterkeyhint="next" placeholder="Напр.: залишився, рахував вдихи"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="f-anxiety"><span class="num">6</span>Що сталося з тривогою?</label>
+          <p class="hint">Динаміка: впала, залишилась, повернулась.</p>
+          <div class="chips" data-target="f-anxiety" data-mode="sentence">
+            <button type="button" class="chip">Впала</button>
+            <button type="button" class="chip">Залишилась</button>
+            <button type="button" class="chip">Повернулась</button>
+            <button type="button" class="chip">Зросла</button>
+          </div>
+          <textarea id="f-anxiety" name="anxiety" rows="2" enterkeyhint="done" placeholder="Напр.: впала за ~10 хв до 3/10"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-danger" id="btnDelete" hidden aria-label="Видалити запис">🗑</button>
+          <button type="button" class="btn-ghost" id="btnNew" hidden>+ Новий</button>
+          <button type="submit" class="btn-primary" id="btnSave">Зберегти</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ ІСТОРІЯ ============ -->
+    <section id="screen-history" class="screen" aria-label="Історія">
+      <div class="filter-bar" role="tablist">
+        <button type="button" class="filter active" data-filter="all">Усі <span id="countAll">0</span></button>
+        <button type="button" class="filter" data-filter="draft">Чернетки <span id="countDraft">0</span></button>
+      </div>
+      <ul id="entryList" class="entry-list"></ul>
+      <div id="emptyState" class="empty" hidden>
+        <p>Записів поки немає.</p>
+        <button type="button" class="btn-primary" data-goto="entry">Створити перший запис</button>
+      </div>
+    </section>
+
+    <!-- ============ ЕКСПОРТ ============ -->
+    <section id="screen-export" class="screen" aria-label="Експорт">
+      <div class="card">
+        <h2>Звіт для лікаря</h2>
+        <p class="muted" id="exportStats">—</p>
+        <button type="button" class="btn-primary block" id="btnDownloadTxt">⬇ Завантажити .txt для лікаря</button>
+        <button type="button" class="btn-secondary block" id="btnCopyAll">📋 Скопіювати все</button>
+        <details class="preview">
+          <summary>Попередній перегляд звіту</summary>
+          <pre id="reportPreview"></pre>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Резервна копія (JSON)</h2>
+        <p class="muted">Дані зберігаються лише в цьому браузері. Очищення кешу/даних сайту видалить записи — регулярно робіть резервну копію.</p>
+        <button type="button" class="btn-secondary block" id="btnExportJson">💾 Експорт JSON</button>
+        <button type="button" class="btn-secondary block" id="btnImportJson">📂 Імпорт JSON</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+
+      <p class="footnote">Працює офлайн · дані нікуди не надсилаються</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Навігація">
+    <button type="button" class="tab active" data-screen="entry"><span class="ico">✎</span>Запис</button>
+    <button type="button" class="tab" data-screen="history"><span class="ico">☰</span>Історія<span class="tab-badge" id="draftBadge" hidden>0</span></button>
+    <button type="button" class="tab" data-screen="export"><span class="ico">⇪</span>Експорт</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
